@@ -133,7 +133,7 @@ make phase1
 ```text
 === Phase 1: Business Understanding ===
 # Phase 1 - Business Understanding: agree the goal BEFORE any data or code.
-# The pipeline reads these numbers. To change a target, change it HERE (in Git, with a review), never in the code.
+# The pipeline reads these numbers. Change a target HERE (in Git, with a review), not in code.
 project: House Price Prediction App
 goal: Give buyers and sellers an instant, fair price for any house.
 success_criteria:
