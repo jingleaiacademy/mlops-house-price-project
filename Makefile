@@ -9,7 +9,7 @@ help:
 	@echo "make ui                   open the MLflow UI (port 5000)"
 	@echo "make reset                start again from a clean slate"
 
-phase1:  ; @echo "\n=== Phase 1: Business Understanding ===" && cat project.yaml && echo "\n-> phases 9, 11, 12 and the CI tests read success_criteria from this file"
+phase1:  ; @printf "\n=== Phase 1: Business Understanding ===\n" && cat project.yaml && printf "\n-> phases 9, 11, 12 and the CI tests read success_criteria from this file\n"
 phase2:  ; @$(P) p02_collect.py
 phase3:  ; @$(P) p03_validate.py
 phase4:  ; @$(P) p04_explore_clean.py
@@ -23,7 +23,7 @@ phase10:
 	@$(MAKE) --no-print-directory docker predict
 phase11: ; @$(P) p11_monitor.py
 phase12: ; @$(P) p12_retrain.py
-phase13: ; @echo "\n=== Phase 13: CI/CD Automation ===" && cat .github/workflows/mlops-pipeline.yml && echo "\n--- running the same pipeline locally ---" && $(MAKE) --no-print-directory ci
+phase13: ; @printf "\n=== Phase 13: CI/CD Automation ===\n" && cat .github/workflows/mlops-pipeline.yml && printf "\n--- running the same pipeline locally ---\n" && $(MAKE) --no-print-directory ci
 phase14: ; @$(P) p14_governance.py
 
 docker:
