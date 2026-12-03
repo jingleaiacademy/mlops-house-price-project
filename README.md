@@ -118,6 +118,8 @@ If anything goes wrong, run `make reset` and start again from Phase 1. Nothing c
 
 **The idea:** Before any data or code, agree what you're building and how you'll know it works. "Let's build an AI model" is not a goal. "Price any house within 5% of what it really sells for, in under 100 ms" is a goal. If you're from DevOps, this is like agreeing an SLO before you build a service.
 
+In a real company, Phase 1 is meetings and a short project brief (in Confluence or Jira), agreed by the Product Manager, the business owner, the data lead and the ML lead. The agreed numbers then go into a config file in the repo, so the pipeline can enforce them. That file is `project.yaml`.
+
 **Open:** `project.yaml`
 
 **Run:**
@@ -131,25 +133,36 @@ make phase1
 ```text
 === Phase 1: Business Understanding ===
 # Phase 1 - Business Understanding: agree the goal BEFORE any data or code.
+# The pipeline reads these numbers. To change a target, change it HERE (in Git, with a review), never in the code.
 project: House Price Prediction App
 goal: Give buyers and sellers an instant, fair price for any house.
 success_criteria:
-  accuracy: "Average error within 5% of the real sale price (MAPE <= 5%)"
-  speed: "A price in under 100 ms"
-  freshness: "Retrain when live error goes above 5%"
+  max_error_pct: 5             # accuracy: average error within 5% of the real sale price (MAPE)
+  max_latency_ms: 100          # speed: a price in under 100 ms
+  retrain_above_error_pct: 5   # freshness: retrain when live error goes above 5%
 users: [home buyers, sellers, the app's backend]
 owner: Product Manager
 inputs: [size_sqft, bedrooms, age_years]
 output: estimated_price (USD)
+
+-> phases 9, 11, 12 and the CI tests read success_criteria from this file
 ```
 
 **What to notice:** Look at `success_criteria`:
 
-- error within **5%**
-- a price in under **100 ms**
-- retrain when live error goes above **5%**
+- `max_error_pct: 5`: a model must be within **5%** to be approved (Phase 9 and Phase 12)
+- `max_latency_ms: 100`: the API must answer in under **100 ms** (checked by the CI tests in Phase 13)
+- `retrain_above_error_pct: 5`: raise an alert when live error goes above **5%** (Phase 11)
 
-Remember these numbers. Phases 9, 11 and 12 are all tested against them.
+These numbers aren't typed anywhere in the code. `phases/common.py` reads them from this file. So `project.yaml` isn't just a note: it's the **contract** every later phase is tested against.
+
+**Try it yourself (after Phase 9):** change the target and watch the release gate react.
+
+1. In `project.yaml`, change `max_error_pct: 5` to `max_error_pct: 3`, and save.
+2. Run `make phase9`. The same model, with 3.1% error, now **fails**: `FAIL -> 3.1% is above the 3% target. v1 stays a candidate.`
+3. Change it back to `5`, and run `make phase9` again. It **passes**.
+
+The model didn't change. The agreement did. That's why changes to this file go through Git and a review.
 
 **In real teams:** the Product Manager agrees this with the business owner, the data lead and the ML lead.
 
@@ -439,14 +452,14 @@ make phase9
        980         2         29   247000.0    239000.0
       2050         1          7   467000.0    476000.0
 
-average error on 2,000 unseen houses: 3.1%   target: <= 5%
+average error on 2,000 unseen houses: 3.1%   target: <= 5% (project.yaml)
 PASS -> v1 approved by Nageswara Rao P, alias 'champion' now points to v1
 ```
 
 **What to notice:**
 
 - **Predicted** sits next to the **real** sold price, for houses the model never saw.
-- An average error of **3.1%** is within the 5% target, so v1 passes.
+- An average error of **3.1%** is within the 5% target from `project.yaml`, so v1 passes.
 - The approval records **who** approved it.
 
 **See it in MLflow:** Models → house-price-model → Version 1 now has the alias **@champion** and `status: approved`.
@@ -624,7 +637,7 @@ This prints the pipeline file, then runs **the same steps locally**:
   3. Check for drift (phase 11).
   4. Build the Docker image.
   5. Save the reports.
-- The 3 tests check that the data has no bad rows, that the champion meets the 5% target, and that the API returns a sensible price and rejects bad input.
+- The 3 tests check that the data has no bad rows, that the champion meets the 5% target, and that the API returns a sensible price in under 100 ms and rejects bad input. Both targets come from `project.yaml`.
 - **Note:** this pipeline doesn't deploy to a live cluster, because this project has none. `k8s/deployment.yaml` shows what that deployment would look like.
 
 **See it on GitHub:** open the repo's **Actions** tab → **mlops-pipeline** to see real runs. They turn green in about 2 minutes. To run it yourself, **fork** the repo, open the Actions tab of your fork, and click **Run workflow**.
@@ -699,12 +712,12 @@ audit trail -> reports/MODEL_CARD.md  (every version traceable to its data, code
 ## Project layout
 
 ```
-project.yaml                 Phase 1: goal and success criteria
+project.yaml                 Phase 1: goal and success criteria (the pipeline reads its targets from here)
 data/sources/                raw sources (property records, listings, past sales)
 data/new/                    sales 3 months later (for monitoring and retraining)
 phases/p02 ... p14           one script per phase
 phases/model.py              the model code (used by training AND retraining)
-phases/common.py             shared settings (feature names, 5% target, MLflow location)
+phases/common.py             shared settings (feature names, MLflow location; loads the targets from project.yaml)
 serving/                     FastAPI app + Dockerfile
 k8s/deployment.yaml          the same container on Kubernetes (3 replicas)
 .github/workflows/           the CI/CD/CT pipeline

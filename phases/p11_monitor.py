@@ -3,7 +3,7 @@ import json, pandas as pd, mlflow
 from mlflow import MlflowClient
 from evidently import Report
 from evidently.presets import DataDriftPreset
-from common import DATA, REPORTS, MODEL_NAME, FEATURES, TARGET, TARGET_MAPE, CURRENT_YEAR, banner
+from common import DATA, REPORTS, MODEL_NAME, FEATURES, TARGET, RETRAIN_ABOVE_MAPE, CURRENT_YEAR, banner
 import model
 
 banner(11, "Monitoring")
@@ -21,7 +21,7 @@ live_err = model.mape(new[TARGET], new["predicted"])
 same = pd.DataFrame([{"size_sqft": 1800, "bedrooms": 3, "age_years": 10}])
 print(f"model in production: v{champ.version}")
 print(f"same 1,800 sq ft house -> model still says ${m.predict(same)[0]:,.0f}")
-print(f"live error on {len(new):,} new sales: {live_err:.1f}%   (target <= {TARGET_MAPE:.0f}%)")
+print(f"live error on {len(new):,} new sales: {live_err:.1f}%   (target <= {RETRAIN_ABOVE_MAPE:g}%)")
 
 # 2) Drift: has the input data itself changed? (Evidently compares the two datasets)
 cols = FEATURES + [TARGET]
@@ -35,8 +35,8 @@ drifted = [x["config"]["column"] for x in metrics
            if x["config"]["type"].endswith("ValueDrift") and is_drift(x)]
 print(f"columns that drifted: {len(drifted)} of {len(cols)} {drifted} -> reports/drift_report.html")
 
-if live_err > TARGET_MAPE:
+if live_err > RETRAIN_ABOVE_MAPE:
     print("ALERT: model error above target. Trigger retraining (Phase 12).")
-    (REPORTS / "ALERT_retrain_needed.txt").write_text(f"live MAPE {live_err:.1f}% > {TARGET_MAPE}%\n")
+    (REPORTS / "ALERT_retrain_needed.txt").write_text(f"live MAPE {live_err:.1f}% > {RETRAIN_ABOVE_MAPE}%\n")
 else:
     print("OK: model healthy.")

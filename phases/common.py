@@ -18,10 +18,14 @@ MODEL_NAME = "house-price-model"
 FEATURES = ["size_sqft", "bedrooms", "age_years"]
 TARGET = "sold_price"
 CURRENT_YEAR = 2026
-TARGET_MAPE = 5.0          # from project.yaml: within 5% of the real price
-
 def project():
     return yaml.safe_load((ROOT / "project.yaml").read_text())
+
+# The targets agreed in Phase 1. Read from project.yaml, never typed into the code.
+_SC = project()["success_criteria"]
+TARGET_MAPE = float(_SC["max_error_pct"])                 # Phase 9 + 12 release gate, CI test
+RETRAIN_ABOVE_MAPE = float(_SC["retrain_above_error_pct"])  # Phase 11 alert
+MAX_LATENCY_MS = float(_SC["max_latency_ms"])             # API speed test
 
 def banner(n, title):
     print(f"\n=== Phase {n}: {title} ===")

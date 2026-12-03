@@ -16,7 +16,7 @@ test["predicted"] = m.predict(test[FEATURES]).round(-3)
 err = model.mape(test[TARGET], test["predicted"])
 show = test.head(3)[["size_sqft", "bedrooms", "age_years", "predicted", TARGET]]
 print(show.to_string(index=False))
-print(f"\naverage error on {len(test):,} unseen houses: {err:.1f}%   target: <= {TARGET_MAPE:.0f}%")
+print(f"\naverage error on {len(test):,} unseen houses: {err:.1f}%   target: <= {TARGET_MAPE:g}% (project.yaml)")
 client.set_model_version_tag(MODEL_NAME, version, "test_mape", f"{err:.2f}")
 if err <= TARGET_MAPE:
     approver = os.getenv("APPROVER", "Nageswara Rao P")
@@ -25,5 +25,5 @@ if err <= TARGET_MAPE:
     client.set_registered_model_alias(MODEL_NAME, "champion", version)
     print(f"PASS -> v{version} approved by {approver}, alias 'champion' now points to v{version}")
 else:
-    print(f"FAIL -> v{version} stays a candidate. Retrain or fix the data.")
+    print(f"FAIL -> {err:.1f}% is above the {TARGET_MAPE:g}% target. v{version} stays a candidate. Retrain or fix the data.")
     sys.exit(1)

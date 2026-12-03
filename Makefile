@@ -9,7 +9,7 @@ help:
 	@echo "make ui                   open the MLflow UI (port 5000)"
 	@echo "make reset                start again from a clean slate"
 
-phase1:  ; @echo "\n=== Phase 1: Business Understanding ===" && cat project.yaml
+phase1:  ; @echo "\n=== Phase 1: Business Understanding ===" && cat project.yaml && echo "\n-> phases 9, 11, 12 and the CI tests read success_criteria from this file"
 phase2:  ; @$(P) p02_collect.py
 phase3:  ; @$(P) p03_validate.py
 phase4:  ; @$(P) p04_explore_clean.py

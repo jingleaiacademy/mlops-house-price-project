@@ -27,5 +27,7 @@ def test_api_returns_a_price():
     assert c.get("/health").json()["status"] == "ok"
     r = c.post("/predict", json={"size_sqft": 1800, "bedrooms": 3, "age_years": 10}).json()
     assert 400_000 <= r["estimated_price"] <= 520_000
+    from common import MAX_LATENCY_MS
+    assert r["latency_ms"] < MAX_LATENCY_MS     # the speed target from project.yaml
     bad = c.post("/predict", json={"size_sqft": -5, "bedrooms": 3, "age_years": 10})
     assert bad.status_code == 422          # invalid input is rejected, not guessed

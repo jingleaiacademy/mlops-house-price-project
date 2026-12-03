@@ -22,7 +22,7 @@ run_id, m, weights, _, rows = model.train(latest, "v2-retrain")
 mv = mlflow.register_model(f"runs:/{run_id}/model", MODEL_NAME)
 for k, v in {"status": "candidate", "data_file": "data/features_latest.csv",
              "data_sha256": model.file_sha(latest), "git_commit": model.git_commit(),
-             "trigger": "monitoring alert: live MAPE above 5%"}.items():
+             "trigger": f"monitoring alert: live MAPE above {TARGET_MAPE:g}%"}.items():
     client.set_model_version_tag(MODEL_NAME, mv.version, k, v)
 print(f"retrained on {rows:,} latest sales -> registered v{mv.version} (candidate)")
 print(f"price per sq ft: v{old_v} learned ~$199  ->  v{mv.version} learned ${weights['size_sqft']:,.0f}")

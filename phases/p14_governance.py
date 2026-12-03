@@ -1,6 +1,6 @@
 """Phase 14 - Governance: who approved which model, trained on which data, from which code?"""
 from mlflow import MlflowClient
-from common import REPORTS, MODEL_NAME, banner
+from common import REPORTS, MODEL_NAME, TARGET_MAPE, banner
 import model
 
 banner(14, "Governance")
@@ -20,7 +20,7 @@ for r in [hdr] + rows:
     print("  ".join(str(c).ljust(w[i]) for i, c in enumerate(r)))
 
 card = ["# Model card: house-price-model", "",
-        "Purpose: instant fair price for a house (see project.yaml). Target: error <= 5%.",
+        f"Purpose: instant fair price for a house (see project.yaml). Target: error <= {TARGET_MAPE:g}%.",
         "Inputs: size_sqft, bedrooms, age_years. Not used: location (kept for fairness review).", "",
         "| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)] + ["| " + " | ".join(map(str, r)) + " |" for r in rows]
 (REPORTS / "MODEL_CARD.md").write_text("\n".join(card) + "\n")
