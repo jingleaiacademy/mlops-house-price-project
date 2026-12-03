@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+mlflow.db
+mlruns/
+data/raw/
+data/validated.csv
+data/clean.csv
+data/features*.csv
+data/test_*.csv
+reports/*
+!reports/.gitkeep
+serving/model/

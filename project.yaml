@@ -1,0 +1,11 @@
+# Phase 1 - Business Understanding: agree the goal BEFORE any data or code.
+project: House Price Prediction App
+goal: Give buyers and sellers an instant, fair price for any house.
+success_criteria:
+  accuracy: "Average error within 5% of the real sale price (MAPE <= 5%)"
+  speed: "A price in under 100 ms"
+  freshness: "Retrain when live error goes above 5%"
+users: [home buyers, sellers, the app's backend]
+owner: Product Manager
+inputs: [size_sqft, bedrooms, age_years]
+output: estimated_price (USD)

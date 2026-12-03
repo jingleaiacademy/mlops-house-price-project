@@ -1,0 +1,36 @@
+# Phase 10 - the same container on Kubernetes: 3 replicas behind one Service.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: house-price-api
+  labels: {app: house-price-api}
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: house-price-api}
+  template:
+    metadata:
+      labels: {app: house-price-api}
+      annotations:
+        prometheus.io/scrape: "true"          # Phase 11: Prometheus scrapes /metrics
+        prometheus.io/port: "8000"
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/jingleaiacademy/house-price-api:v1
+          ports: [{containerPort: 8000}]
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: house-price-api
+spec:
+  selector: {app: house-price-api}
+  ports: [{port: 80, targetPort: 8000}]

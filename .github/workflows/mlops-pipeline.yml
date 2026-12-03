@@ -1,0 +1,27 @@
+# Phase 13 - CI/CD/CT: any change to data, code or settings runs the SAME pipeline, every time.
+name: mlops-pipeline
+on:
+  push:
+    branches: [main]
+    paths: ["data/**", "phases/**", "project.yaml", "serving/**", "tests/**"]
+  workflow_dispatch: {}            # run it by hand from the Actions tab
+  schedule:
+    - cron: "30 2 * * 1"           # and every Monday 8:00 AM IST, to catch drift
+jobs:
+  train-test-register:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Validate -> clean -> features -> train -> register -> evaluate -> test
+        run: make ci
+      - name: Monitor for drift on the newest data
+        run: make phase11
+      - name: Build the serving container
+        run: docker build -t house-price-api:${{ github.sha }} serving/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: reports/
