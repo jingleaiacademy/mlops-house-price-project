@@ -64,23 +64,24 @@ You need only a browser and a free GitHub account.
 4. When the terminal shows a prompt, check everything is ready:
 
    ```bash
-   python --version && docker --version && mlflow --version
-   ```
-
-   All three should print a version number. Then run:
-
-   ```bash
-   make help
+   make check
    ```
 
    ```text
-   make phase1 ... phase14   run one phase
-   make all                  run the whole project end to end
-   make ui                   open the MLflow UI (port 5000)
-   make reset                start again from a clean slate
+   === Setup check ===
+   Python 3.12.x
+   libraries: OK (pandas, scikit-learn, mlflow, evidently, fastapi)
+   docker: OK
+   ready: start with make phase1
    ```
 
+   If it says **MISSING** or **NOT RUNNING**, the codespace didn't set up properly. See [If the setup failed](#if-the-setup-failed) below.
+
+5. To see every command, run `make help`.
+
 You're ready. Go to [Phase 1](#phase-1-business-understanding).
+
+> **Tip:** run `clear` before each `make phaseN`, so each phase's output starts on a clean screen.
 
 > **Prefer your own machine?** Install Python 3.12+ and Docker, clone this repo, then run `pip install -r requirements.txt`.
 
@@ -88,12 +89,35 @@ You're ready. Go to [Phase 1](#phase-1-business-understanding).
 
 This is infrastructure as code for your laptop. One file, and everyone gets the exact same environment. When the codespace is created, it:
 
-- starts from a **Python 3.12** image (`mcr.microsoft.com/devcontainers/python:3.12`)
+- starts from a **Python 3.12** image on Debian bookworm (`mcr.microsoft.com/devcontainers/python:3.12-bookworm`)
 - adds **Docker** (`docker-in-docker`), used in Phase 10 to build and run the API container
 - runs `pip install -r requirements.txt` automatically: MLflow, scikit-learn, pandas, Evidently, FastAPI, pytest and the rest, with pinned versions
 - opens port **5000** (MLflow UI) and port **8000** (House Price API)
 
 Open `.devcontainer/devcontainer.json` in the file list to see it.
+
+### If the setup failed
+
+Sometimes the codespace's container fails to build. Codespaces then opens a **recovery container** instead: a basic Linux box that ignores `devcontainer.json`. It looks normal, but the libraries aren't installed and Docker isn't set up. You'll notice it when:
+
+- `make check` says `libraries: MISSING` or `docker: NOT RUNNING`, or
+- a phase fails with `ModuleNotFoundError: No module named 'pandas'` (or `mlflow`)
+
+To see why, look at the end of the setup log:
+
+```bash
+grep -n -i "error" /workspaces/.codespaces/.persistedshare/creation.log | tail -5
+```
+
+To fix it, **rebuild the container**:
+
+1. Run `git pull` to get the latest `devcontainer.json`.
+2. Press `Cmd + Shift + P` (Mac) or `Ctrl + Shift + P` (Windows/Linux), type **Codespaces: Full Rebuild Container**, and press Enter.
+3. Wait 3–5 minutes, then run `make check` again.
+
+Or delete the codespace (**Code → Codespaces → … → Delete**) and create a new one.
+
+> **Why it happened in this project:** the plain `python:3.12` image moved to the newest Debian release, where the Docker-in-Docker installer fails. The project now pins `python:3.12-bookworm`, which installs cleanly. If you still need to continue in a recovery container for Phases 1–9, run `pip install -r requirements.txt`. Phase 10 needs Docker, so for that you have to rebuild.
 
 ---
 
@@ -689,6 +713,7 @@ audit trail -> reports/MODEL_CARD.md  (every version traceable to its data, code
 
 | Command | What it does |
 |---|---|
+| `make check` | Check the setup is ready (Python, libraries, Docker) |
 | `make help` | List the commands |
 | `make all` | Run phases 1–12 and 14 in one go |
 | `make ui` | Open the MLflow UI on port 5000 (stop with `Ctrl + C`) |
@@ -701,11 +726,12 @@ audit trail -> reports/MODEL_CARD.md  (every version traceable to its data, code
 
 | Problem | Fix |
 |---|---|
-| `mlflow: command not found` or `No module named ...` | The setup is still installing. Wait for the terminal to finish, then try again. If it's still missing, run `pip install -r requirements.txt`. |
+| `ModuleNotFoundError: No module named 'pandas'` (or `mlflow`) | The codespace is in a recovery container, or still installing. Run `make check`. If it says MISSING, see [If the setup failed](#if-the-setup-failed). |
+| `\n` printed as text, or the first lines of output are missing | Pull the latest code (`git pull`). If lines are missing after resizing the terminal, run `clear` and the command again. |
 | `FileNotFoundError` / `No such file` | You skipped a phase. Run the phases in order, or run `make reset` and start from Phase 1. |
 | Your version numbers are v3, v4 … | You ran Phase 8 or 12 more than once. Each run registers a new version. Run `make reset` for a clean start. |
 | The MLflow UI doesn't open | After `make ui`, use the **Ports** tab and click the globe icon next to port 5000. |
-| `docker: Cannot connect to the Docker daemon` | Wait a minute after the codespace starts, then try again. On your own machine, start Docker Desktop. |
+| `docker: Cannot connect to the Docker daemon` | Wait a minute after the codespace starts, then run `make check`. If Docker is still NOT RUNNING, the codespace is in a recovery container: see [If the setup failed](#if-the-setup-failed). On your own machine, start Docker Desktop. |
 | `port is already allocated` (8000) | The old container is still running. `make phase10` removes it automatically, or run `docker rm -f house-price-api`. |
 | The codespace stopped | Codespaces stop when idle. Open it again from **Code → Codespaces**. Your files are still there. |
 

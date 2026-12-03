@@ -1,13 +1,23 @@
 # One command per phase. In the workshop: `make phase3`, `make phase7` ...
 PY := python
 P  := cd phases && $(PY)
-.PHONY: help phase1 phase2 phase3 phase4 phase5 phase6 phase7 phase8 phase9 phase10 serve docker k8s predict phase11 phase12 phase13 ci phase14 ui all reset
+.PHONY: help check phase1 phase2 phase3 phase4 phase5 phase6 phase7 phase8 phase9 phase10 serve docker k8s predict phase11 phase12 phase13 ci phase14 ui all reset
 
 help:
+	@echo "make check                check the setup is ready (Python, libraries, Docker)"
 	@echo "make phase1 ... phase14   run one phase"
 	@echo "make all                  run the whole project end to end"
 	@echo "make ui                   open the MLflow UI (port 5000)"
 	@echo "make reset                start again from a clean slate"
+
+check:
+	@printf "\n=== Setup check ===\n"
+	@$(PY) --version
+	@$(PY) -c "import pandas, sklearn, mlflow, evidently, fastapi; print('libraries: OK (pandas, scikit-learn, mlflow, evidently, fastapi)')" 2>/dev/null \
+	  || (echo "libraries: MISSING -> run: pip install -r requirements.txt   (or rebuild the codespace: README > If the setup failed)"; exit 1)
+	@docker info >/dev/null 2>&1 && echo "docker: OK" \
+	  || (echo "docker: NOT RUNNING -> needed for Phase 10. Rebuild the codespace: README > If the setup failed"; exit 1)
+	@echo "ready: start with make phase1"
 
 phase1:  ; @printf "\n=== Phase 1: Business Understanding ===\n" && cat project.yaml && printf "\n-> phases 9, 11, 12 and the CI tests read success_criteria from this file\n"
 phase2:  ; @$(P) p02_collect.py
