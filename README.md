@@ -81,7 +81,10 @@ You need only a browser and a free GitHub account.
 
 You're ready. Go to [Phase 1](#phase-1-business-understanding).
 
-> **Tip:** run `clear` before each `make phaseN`, so each phase's output starts on a clean screen.
+> **Tips for every phase:**
+> - Run `clear` before each `make phaseN`, so each phase's output starts on a clean screen.
+> - If the output is taller than the terminal, click the **⤢ Maximize Panel** icon at the top right of the terminal panel (click it again to restore).
+> - If a new file (a chart, a report) doesn't show in the file list, click the **⟳ Refresh Explorer** icon at the top of the Explorer.
 
 > **Prefer your own machine?** Install Python 3.12+ and Docker, clone this repo, then run `pip install -r requirements.txt`.
 
@@ -305,7 +308,8 @@ clean rows: 9,996 -> data/clean.csv   chart -> reports/size_vs_price.png
 
 - Look at `min` under `sold_price`. One house "sold" for **$5**. That's a typo, and it passed the rules in Phase 3. Only looking at the data caught it, so it has been removed.
 - The size vs price correlation is **0.97**, which is very strong: bigger houses really do cost more.
-- Open `reports/size_vs_price.png` in the file list to see the chart.
+- Open `reports/size_vs_price.png` in the file list to see the chart. If it isn't listed yet, click **⟳ Refresh Explorer**.
+- The summary table is tall. Maximize the terminal panel (**⤢**) to see all of it, including the `count` row.
 
 **In real teams:** data scientists do this in Jupyter notebooks before any model is built.
 
