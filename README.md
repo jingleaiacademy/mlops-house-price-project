@@ -311,6 +311,27 @@ clean rows: 9,996 -> data/clean.csv   chart -> reports/size_vs_price.png
 - Open `reports/size_vs_price.png` in the file list to see the chart. If it isn't listed yet, click **⟳ Refresh Explorer**.
 - The summary table is tall. Maximize the terminal panel (**⤢**) to see all of it, including the `count` row.
 
+**How to read the summary table:** each column is one field (size, bedrooms, year built, price). Each row is one statistic:
+
+| Row | Meaning | Here |
+|---|---|---|
+| `count` | how many houses have a value | 9,997: nothing missing |
+| `mean` | the average | about 1,900 sq ft, 3 bedrooms, built 2000, $447K |
+| `std` | how spread out the values are | prices vary by about $100K |
+| `min` / `max` | the smallest / largest value | **min price $5** ← the typo |
+| `25%` / `50%` / `75%` | a quarter / half / three-quarters of houses are below this | the middle house (50%) is 1,890 sq ft and sold for $446K |
+
+**You don't read every row.** Nobody reads 10,000 rows, let alone millions. "Looking at the data" means looking at **summaries and charts**: 8 numbers per column and one chart of 9,997 dots. A strange value stands out immediately, like `min = 5.0`, or a dot far from the cloud.
+
+Then the finding becomes a **rule**. Here it's `sold_price < $50,000 → remove`, and it runs automatically on every new batch from then on. The real-world cycle is:
+
+1. **Look** at summaries and charts.
+2. **Find** bad data the rules didn't catch.
+3. **Turn it into a rule** (often moved into Phase 3 validation).
+4. **Automate** it in the pipeline.
+
+In real teams, data profiling reports (such as ydata-profiling or Evidently's data quality report) and statistical outlier rules (IQR, z-score) do the summarising. Phase 11 then watches these summaries over time.
+
 **In real teams:** data scientists do this in Jupyter notebooks before any model is built.
 
 ---
