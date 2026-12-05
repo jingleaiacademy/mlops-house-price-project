@@ -605,6 +605,13 @@ ALERT: model error above target. Trigger retraining (Phase 12).
 - Live error jumped from **3.1% to 9.6%**, which breaks the 5% target. **Nothing crashed.** The API is up and answering, just wrongly. This is why models need their own monitoring.
 - **Drift:** 3 of the 4 columns changed. For example, the typical (median) house size went from 1,890 to 2,130 sq ft.
 - To see the full Evidently drift report, right-click `reports/drift_report.html` in the file list → **Download**, then open it in your browser.
+
+**How to read the drift report:**
+
+- **Top:** *Dataset Drift is detected*: **4** columns, **3** drifted, share **0.75**. Dataset drift means more than half of the columns drifted.
+- **Each row is one column.** *Reference Distribution* is the data the model learned from. *Current Distribution* is the last 3 months. Compare the two histograms: for `size_sqft` and `sold_price`, the shape has moved toward bigger, pricier houses.
+- **Stat Test and Drift Score:** how different the two shapes are. Evidently picks the test by column type: Wasserstein distance for numbers, Jensen-Shannon distance for categories like `bedrooms`. Above the threshold, the column is **Detected**.
+- **Here:** `sold_price`, `size_sqft` and `bedrooms` drifted. `age_years` did **not**, so the problem isn't the age of the houses. They got bigger and pricier.
 - An alert file was written: `reports/ALERT_retrain_needed.txt`.
 
 **In real teams:** Evidently or similar tools run on a schedule, Prometheus and Grafana watch the API (`/metrics`), and an alert triggers retraining.
