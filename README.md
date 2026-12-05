@@ -717,13 +717,13 @@ This prints the pipeline file, then runs **the same steps locally**:
 make phase14
 ```
 
-**You'll see** (after Phases 1–12; shas and commit ids are shortened here):
+**You'll see** (after Phases 1–12; your code commit id will differ):
 
 ```text
 === Phase 14: Governance ===
 version      status    test error  approved by      data                      data sha      code commit  run
-v1           retired   3.10%       Nageswara Rao P  data/features.csv         f3ec8d95fd26  ...          v1-initial
-v2  <- LIVE  approved  3.07%       Nageswara Rao P  data/features_latest.csv  ...           ...          v2-retrain
+v1           retired   3.10%       Nageswara Rao P  data/features.csv         f3ec8d95fd26  <commit>     v1-initial
+v2  <- LIVE  approved  3.07%       Nageswara Rao P  data/features_latest.csv  6a10c5182f73  <commit>     v2-retrain
 
 audit trail -> reports/MODEL_CARD.md  (every version traceable to its data, code and approver)
 ```
@@ -732,7 +732,7 @@ audit trail -> reports/MODEL_CARD.md  (every version traceable to its data, code
 
 - **Every version** is traceable to its data fingerprint, its code commit, its test error and the person who approved it.
 - v1 is **retired** and v2 is **LIVE**.
-- Open `reports/MODEL_CARD.md` to see the model card: what the model is for, what it uses, and its version history.
+- Open `reports/MODEL_CARD.md` to see the model card: what the model is for, what it uses, and its version history. Click the **Open Preview** icon at the top right of the editor (or right-click the file → **Open Preview**) to see the table formatted.
 
 **In real teams:** model cards, lineage in the registry and approval records are what auditors and risk teams ask for, especially in banking, insurance and healthcare.
 
