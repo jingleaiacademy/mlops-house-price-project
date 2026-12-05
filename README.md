@@ -547,15 +547,15 @@ This does 3 things:
 pulled house-price-model v1 (champion) -> serving/model/model.joblib
 next: docker build -t house-price-api serving/  &&  docker run -p 8000:8000 house-price-api
 docker build -q -t house-price-api serving/
-sha256:...
+sha256:<image id>
 docker run -d --name house-price-api -p 8000:8000 house-price-api
-...
+<container id>
 curl -s -X POST localhost:8000/predict -H "Content-Type: application/json" \
   -d '{"size_sqft": 1800, "bedrooms": 3, "age_years": 10}' && echo
-{"estimated_price":445000,"model_version":"1","latency_ms":...}
+{"estimated_price":445000,"model_version":1,"latency_ms":18.3}
 ```
 
-The first Docker build takes a minute or two. Your `latency_ms` will be a few milliseconds, well under the 100 ms target from Phase 1.
+The first Docker build takes a minute or two; after that it's cached and takes seconds. Your image and container ids will differ. `latency_ms` is usually 5–20 ms, well under the 100 ms target from Phase 1.
 
 **What to notice:**
 
@@ -647,7 +647,7 @@ next: make phase10 to redeploy, or let the CI/CD pipeline do it (Phase 13)
 make phase10
 ```
 
-The API now answers `{"estimated_price":490000,"model_version":"2",...}`. That's the same house with a new price, from the new model.
+The API now answers `{"estimated_price":490000,"model_version":2,...}`. That's the same house with a new price, from the new model.
 
 **In real teams:** retraining is triggered automatically by the monitoring alert or a schedule, often as an Airflow or Kubeflow pipeline.
 
