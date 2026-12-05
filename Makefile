@@ -40,7 +40,9 @@ docker:
 	@docker rm -f house-price-api >/dev/null 2>&1 || true
 	docker build -q -t house-price-api serving/
 	docker run -d --name house-price-api -p 8000:8000 house-price-api
-	@sleep 3
+	@# wait until the API answers /health (like a readiness probe), up to 60 s, instead of a fixed sleep
+	@for i in $$(seq 1 60); do curl -sf localhost:8000/health >/dev/null 2>&1 && exit 0; sleep 1; done; \
+	  echo "API did not become ready in 60 s: check 'docker logs house-price-api'"; exit 1
 serve:   ; cd serving && uvicorn app:app --host 0.0.0.0 --port 8000
 predict:
 	curl -s -X POST localhost:8000/predict -H "Content-Type: application/json" \

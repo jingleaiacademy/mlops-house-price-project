@@ -538,7 +538,8 @@ This does 3 things:
 
 1. Pulls the champion model from the registry.
 2. Builds the Docker image and starts the container.
-3. Asks it for a price.
+3. Waits until the API answers `/health`, like a Kubernetes readiness probe. The API needs a few seconds to load the model.
+4. Asks it for a price.
 
 **You'll see:**
 
@@ -764,6 +765,7 @@ audit trail -> reports/MODEL_CARD.md  (every version traceable to its data, code
 | Your version numbers are v3, v4 … | You ran Phase 8 or 12 more than once. Each run registers a new version. Run `make reset` for a clean start. |
 | The MLflow UI doesn't open | After `make ui`, use the **Ports** tab and click the globe icon next to port 5000. |
 | `docker: Cannot connect to the Docker daemon` | Wait a minute after the codespace starts, then run `make check`. If Docker is still NOT RUNNING, the codespace is in a recovery container: see [If the setup failed](#if-the-setup-failed). On your own machine, start Docker Desktop. |
+| `make: *** [Makefile:...: predict] Error 56` or `Error 7` after Phase 10 | The API wasn't ready when curl asked. `git pull` for the version that waits for `/health`, or just run `make predict` again. If it still fails, check `docker logs house-price-api`. |
 | `port is already allocated` (8000) | The old container is still running. `make phase10` removes it automatically, or run `docker rm -f house-price-api`. |
 | The codespace stopped | Codespaces stop when idle. Open it again from **Code → Codespaces**. Your files are still there. |
 
