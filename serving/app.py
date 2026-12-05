@@ -9,6 +9,8 @@ from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_
 MODEL_DIR = Path(__file__).parent / "model"
 model = joblib.load(MODEL_DIR / "model.joblib")
 info = json.loads((MODEL_DIR / "model_info.json").read_text())
+# Warm-up: one dummy prediction at startup, so the first real request is fast (not the cold path).
+model.predict(pd.DataFrame([{"size_sqft": 1800, "bedrooms": 3, "age_years": 10}]))
 
 PREDICTIONS = Counter("predictions_total", "Prices returned", ["model_version"])
 LATENCY = Histogram("prediction_latency_seconds", "Time to return a price")

@@ -556,7 +556,7 @@ curl -s -X POST localhost:8000/predict -H "Content-Type: application/json" \
 {"estimated_price":445000,"model_version":1,"latency_ms":18.3}
 ```
 
-The first Docker build takes a minute or two; after that it's cached and takes seconds. Your image and container ids will differ. `latency_ms` is usually 5–20 ms, well under the 100 ms target from Phase 1.
+The first Docker build takes a minute or two; after that it's cached and takes seconds. Your image and container ids will differ. `latency_ms` is usually 5–20 ms, well under the 100 ms target from Phase 1. The API does one dummy prediction when it starts (a **warm-up**, see `serving/app.py`), so even the first request is fast. Production services do the same.
 
 **What to notice:**
 
