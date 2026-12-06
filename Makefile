@@ -58,5 +58,5 @@ ci: phase2 phase3 phase4 phase5 phase6 phase7 phase8 phase9
 all: phase1 phase2 phase3 phase4 phase5 phase6 phase7 phase8 phase9 phase10 phase11 phase12 phase14
 
 reset:
-	rm -rf mlflow.db mlruns data/raw data/*.csv reports/* serving/model
+	rm -rf mlflow.db mlruns phases/mlruns data/raw data/*.csv reports/* serving/model
 	@echo "clean slate. start with: make phase1"
