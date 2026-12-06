@@ -321,6 +321,25 @@ clean rows: 9,996 -> data/clean.csv   chart -> reports/size_vs_price.png
 | `min` / `max` | the smallest / largest value | **min price $5** ← the typo |
 | `25%` / `50%` / `75%` | a quarter / half / three-quarters of houses are below this | the middle house (50%) is 1,890 sq ft and sold for $446K |
 
+**Correlation, in plain words:** one number between −1 and +1 that says how closely two things move together.
+
+| Value | Meaning | Example |
+|---|---|---|
+| +1 | always move together | distance driven vs fuel used |
+| 0 | no relationship | shoe size vs exam marks |
+| −1 | always move opposite | a car's age vs its resale value |
+
+Here it's **0.97**: a bigger house nearly always sells for more. Before any training, we already know size will be the strongest input (Phase 7 confirms it: about $199 per sq ft). Correlation shows that two things move together, not that one causes the other. Here the cause is obvious, but that isn't always true.
+
+**The $5 typo:** any price under **$50,000** is treated as a data-entry mistake. Exactly one house matched: house 30, 2,090 sq ft, "sold" for **$5**. The cheapest real house in the data sold for $130,000. It passed Phase 3 because a price *existed*; only looking at the numbers shows it's absurd. Left in, it would pull the learned formula down and make every prediction slightly worse. $50,000 is a **business rule**: a safe line well below any real house here, agreed the same way as the 5% target in Phase 1. Some teams use a statistical rule instead ("far outside the normal range").
+
+**How to read the chart** (`reports/size_vs_price.png`, "Bigger house, higher price"):
+
+- **Each green dot is one sale.** Left to right is the size (600 to 3,700 sq ft); bottom to top is the price in $ thousands.
+- **The tight band rising to the right** is what a 0.97 correlation looks like: bigger house, higher price, in almost a straight line. Because the pattern is a straight line, a straight-line model (linear regression) is the right choice in Phase 6.
+- **The band has some thickness:** houses of the same size don't all sell for the same price. Bedrooms and age explain part of that, which is why the model uses them too.
+- **One lonely dot sits near $0, at about 2,000 sq ft.** That's the $5 house. The chart is drawn *before* cleaning, so you can see the typo with your own eyes.
+
 **You don't read every row.** Nobody reads 10,000 rows, let alone millions. "Looking at the data" means looking at **summaries and charts**: 8 numbers per column and one chart of 9,997 dots. A strange value stands out immediately, like `min = 5.0`, or a dot far from the cloud.
 
 Then the finding becomes a **rule**. Here it's `sold_price < $50,000 → remove`, and it runs automatically on every new batch from then on. The real-world cycle is:
