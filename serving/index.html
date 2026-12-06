@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>House Price App · JingleAI Academy MLOps Workshop</title>
+<style>
+  :root {
+    --bg: #0D0D0D; --card: #171717; --line: #2A2A2A; --text: #FFFFFF; --muted: #A3A8AD;
+    --green: #1DB954; --blue: #4A9EFF; --amber: #E8B23D; --red: #E85A4A; --pink: #E45CF0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+    font-family: Calibri, Carlito, "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  .wrap { display: flex; gap: 40px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .phone {
+    width: 360px; background: var(--card); border: 2px solid var(--line); border-radius: 36px;
+    padding: 28px 26px 30px; box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .notch { width: 90px; height: 6px; border-radius: 3px; background: var(--line); margin: 0 auto 22px; }
+  h1 { font-size: 24px; margin: 0 0 4px; text-align: center; }
+  .sub { color: var(--muted); font-size: 14px; text-align: center; margin-bottom: 22px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  input {
+    width: 100%; padding: 12px 14px; font-size: 18px; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 12px; outline: none; font-family: inherit;
+  }
+  input:focus { border-color: var(--green); }
+  button {
+    width: 100%; margin-top: 22px; padding: 14px; font-size: 18px; font-weight: 700; font-family: inherit;
+    color: #0D0D0D; background: var(--green); border: 0; border-radius: 12px; cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: wait; }
+  .result { margin-top: 24px; text-align: center; min-height: 112px; }
+  .label { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .price { font-size: 46px; font-weight: 700; color: var(--green); margin: 6px 0; }
+  .meta { font-size: 15px; color: var(--muted); }
+  .meta b { color: var(--text); }
+  .error { color: var(--red); font-size: 15px; padding-top: 30px; }
+  .side { max-width: 440px; }
+  .badge {
+    display: inline-block; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+    background: rgba(29,185,84,.15); color: var(--green); border: 1px solid var(--green);
+  }
+  .side h2 { font-size: 30px; margin: 16px 0 10px; line-height: 1.2; }
+  .side p { color: var(--muted); font-size: 16px; line-height: 1.5; margin: 0 0 14px; }
+  .flow { font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+  .flow span { color: var(--text); }
+  .brand { margin-top: 18px; font-size: 13px; color: var(--muted); }
+  .brand b { color: var(--pink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone">
+    <div class="notch"></div>
+    <h1>House Price App</h1>
+    <div class="sub">Type in a house. Get a fair price.</div>
+    <form id="f">
+      <label for="size">Size (sq ft)</label>
+      <input id="size" type="number" min="1" value="1800" required>
+      <label for="beds">Bedrooms</label>
+      <input id="beds" type="number" min="1" max="10" value="3" required>
+      <label for="age">Age (years)</label>
+      <input id="age" type="number" min="0" max="200" value="10" required>
+      <button id="go" type="submit">Get price</button>
+    </form>
+    <div class="result" id="result"></div>
+  </div>
+  <div class="side">
+    <span class="badge" id="live">● Connecting…</span>
+    <h2>A real model,<br>deployed like any service.</h2>
+    <p>This page calls <b>POST /predict</b> on the container you just deployed. The container serves the model that passed the release gate: the <b>@champion</b> from the model registry.</p>
+    <p class="flow">Data <span>→</span> training <span>→</span> registry <span>→</span> approval <span>→</span> Docker <span>→</span> this app</p>
+    <div class="brand">MLOps Workshop · <b>JingleAI Academy</b></div>
+  </div>
+</div>
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  fetch("health").then((r) => r.json()).then((h) => {
+    $("live").textContent = "● Live · model v" + h.model_version;
+  }).catch(() => { $("live").textContent = "● API not reachable"; });
+
+  $("f").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const body = {
+      size_sqft: parseInt($("size").value, 10),
+      bedrooms: parseInt($("beds").value, 10),
+      age_years: parseInt($("age").value, 10),
+    };
+    $("go").disabled = true;
+    try {
+      const r = await fetch("predict", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        $("result").innerHTML = '<div class="error">Invalid input: size must be above 0, bedrooms 1–10, age 0–200.</div>';
+      } else {
+        $("result").innerHTML =
+          '<div class="label">Estimated price</div>' +
+          '<div class="price">$' + d.estimated_price.toLocaleString("en-US") + "</div>" +
+          '<div class="meta">Model <b>v' + d.model_version + "</b> · <b>" + d.latency_ms + " ms</b></div>";
+      }
+    } catch (err) {
+      $("result").innerHTML = '<div class="error">Could not reach the API. Is the container running? (make phase10)</div>';
+    } finally {
+      $("go").disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

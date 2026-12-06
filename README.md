@@ -563,10 +563,18 @@ The first Docker build takes a minute or two; after that it's cached and takes s
 - **$445,000** for the 1,800 sq ft house, from model **v1**, in milliseconds.
 - The API says which model version answered. That matters later, in Phase 12.
 
+**Open the app:** the container also serves a small **House Price App** web page.
+
+1. Open the **Ports** tab, find port **8000 (House Price API)**, and click the 🌐 globe icon.
+2. The app opens with 1,800 sq ft, 3 bedrooms and 10 years already filled in. Click **Get price**: **$445,000 · Model v1**.
+3. Try other houses. Try a bad value too (size 0, or 12 bedrooms): the API rejects it instead of guessing.
+
+The page calls the same `POST /predict` as `curl`. It's in `serving/index.html` and is served by `serving/app.py` at `/`, from the same container, so it's deployed and versioned together with the API.
+
 **Try it yourself:**
 
 - Ask for another price: `make predict`, or change the numbers in the `curl` command above.
-- Open the **Ports** tab, click the globe next to port **8000**, and add `/docs` to the address. You get a page where you can try the API in your browser.
+- Add `/docs` to the app's address for the API's own test page, where you can try every endpoint.
 - Visit `/health` for the health check, and `/metrics` for the numbers Prometheus collects in production.
 - See how it would run on Kubernetes (3 replicas, health probes, Prometheus scraping): `make k8s`.
 
@@ -656,6 +664,8 @@ make phase10
 ```
 
 The API now answers `{"estimated_price":490000,"model_version":2,...}`. That's the same house with a new price, from the new model.
+
+**See it in the app:** refresh the House Price App page (port 8000). The badge now says **Live · model v2**. Click **Get price** for the same house: **$490,000 · Model v2**. Same app, same house, new model, and no app code changed.
 
 **In real teams:** retraining is triggered automatically by the monitoring alert or a schedule, often as an Airflow or Kubeflow pipeline.
 
@@ -778,7 +788,7 @@ data/new/                    sales 3 months later (for monitoring and retraining
 phases/p02 ... p14           one script per phase
 phases/model.py              the model code (used by training AND retraining)
 phases/common.py             shared settings (feature names, MLflow location; loads the targets from project.yaml)
-serving/                     FastAPI app + Dockerfile
+serving/                     FastAPI app (API + House Price App page) + Dockerfile
 k8s/deployment.yaml          the same container on Kubernetes (3 replicas)
 .github/workflows/           the CI/CD/CT pipeline
 .devcontainer/               the Codespaces setup (Python 3.12, Docker, libraries)

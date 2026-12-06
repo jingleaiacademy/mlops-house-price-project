@@ -31,3 +31,5 @@ def test_api_returns_a_price():
     assert r["latency_ms"] < MAX_LATENCY_MS     # the speed target from project.yaml
     bad = c.post("/predict", json={"size_sqft": -5, "bedrooms": 3, "age_years": 10})
     assert bad.status_code == 422          # invalid input is rejected, not guessed
+    page = c.get("/")                      # the House Price App page is served by the same container
+    assert page.status_code == 200 and "Get price" in page.text

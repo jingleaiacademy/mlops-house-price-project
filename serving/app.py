@@ -3,6 +3,7 @@ import json, time
 from pathlib import Path
 import joblib, pandas as pd
 from fastapi import FastAPI, Response
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
 
@@ -21,6 +22,11 @@ class House(BaseModel):
     size_sqft: int = Field(..., gt=0, examples=[1800])
     bedrooms: int = Field(..., ge=1, le=10, examples=[3])
     age_years: int = Field(..., ge=0, le=200, examples=[10])
+
+@app.get("/", response_class=HTMLResponse)
+def home():
+    # The House Price App: a small web page that calls /predict (open port 8000 in the browser)
+    return (Path(__file__).parent / "index.html").read_text()
 
 @app.get("/health")
 def health():
